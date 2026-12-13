@@ -38,6 +38,22 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
+      - name: Patch unsupported item-pickup event
+        working-directory: source/necromancer-mod
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path('src/main/java/com/necromancer/event/GodBookEvents.java')
+          source = path.read_text()
+          pattern = r'\\n    @SubscribeEvent\\n    public static void onPickup\\(PlayerEvent\\.ItemPickupEvent e\\) \\{.*?\\n    \\}\\n'
+          patched, count = re.subn(pattern, '\\n', source, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit('Expected unsupported ItemPickupEvent handler exactly once; refusing to modify source.')
+          path.write_text(patched)
+          print('Removed unavailable PlayerEvent.ItemPickupEvent handler; existing server tick sweep still purges books.')
+          PY
+
       - name: Build mod
         working-directory: source/necromancer-mod
         run: gradle build --no-daemon
