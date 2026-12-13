@@ -45,7 +45,7 @@ jobs:
           from pathlib import Path
           path = Path('src/main/java/com/necromancer/event/GodBookEvents.java')
           source = path.read_text()
-          target = "    @SubscribeEvent\\n    public static void onPickup(PlayerEvent.ItemPickupEvent e) {"
+          target = "    @SubscribeEvent\n    public static void onPickup(PlayerEvent.ItemPickupEvent e) {"
           start = source.index(target)
           end = source.index("    /** Cheap sweep", start)
           source = source[:start] + source[end:]
